@@ -49,7 +49,11 @@ export default function Dashboard() {
     try {
       const res = await fetch('/api/dashboard/metrics');
       const data = await res.json();
-      setMetrics(data);
+      if (res.ok) {
+        setMetrics(data);
+      } else {
+        console.error('Failed to fetch metrics:', data.error);
+      }
     } catch (error) {
       console.error('Error fetching metrics:', error);
     }
@@ -67,8 +71,15 @@ export default function Dashboard() {
       });
       const res = await fetch(`/api/dashboard/data?${params}`);
       const result = await res.json();
-      setData(result.data);
-      setTotalPages(result.pagination.totalPages);
+      
+      if (res.ok && result.data) {
+        setData(result.data);
+        setTotalPages(result.pagination?.totalPages || 1);
+      } else {
+        console.error('Failed to fetch data:', result.error);
+        setData([]);
+        setTotalPages(1);
+      }
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -141,19 +152,19 @@ export default function Dashboard() {
             <div className="bg-white rounded-lg shadow p-6">
               <p className="text-gray-600 text-sm font-medium">Total Purchase</p>
               <p className="text-3xl font-bold text-blue-600 mt-2">
-                ${metrics.totalPurchase.toFixed(2)}
+                ${(metrics.totalPurchase ?? 0).toFixed(2)}
               </p>
             </div>
             <div className="bg-white rounded-lg shadow p-6">
               <p className="text-gray-600 text-sm font-medium">Total Sales</p>
               <p className="text-3xl font-bold text-green-600 mt-2">
-                ${metrics.totalSales.toFixed(2)}
+                ${(metrics.totalSales ?? 0).toFixed(2)}
               </p>
             </div>
             <div className="bg-white rounded-lg shadow p-6">
               <p className="text-gray-600 text-sm font-medium">Total Pending</p>
               <p className="text-3xl font-bold text-orange-600 mt-2">
-                ${metrics.totalPending.toFixed(2)}
+                ${(metrics.totalPending ?? 0).toFixed(2)}
               </p>
             </div>
           </div>

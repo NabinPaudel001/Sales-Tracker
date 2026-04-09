@@ -22,11 +22,17 @@ export default function AdminPanel() {
   const [actionLoading, setActionLoading] = useState<number | null>(null);
 
   useEffect(() => {
+    console.log('[ADMIN] Session status:', status);
+    console.log('[ADMIN] User role:', session?.user?.role);
+    
     if (status === 'unauthenticated') {
+      console.log('[ADMIN] Redirecting to signin - unauthenticated');
       router.push('/auth/signin');
     } else if (status === 'authenticated' && session?.user?.role !== 'admin') {
+      console.log('[ADMIN] Redirecting to dashboard - NOT ADMIN');
       router.push('/dashboard');
-    } else {
+    } else if (status === 'authenticated') {
+      console.log('[ADMIN] Admin access granted');
       fetchUsers();
     }
   }, [status, session, router]);
@@ -36,9 +42,16 @@ export default function AdminPanel() {
       setLoading(true);
       const res = await fetch(`/api/admin/users?status=${filter}`);
       const data = await res.json();
-      setUsers(data.users);
+      
+      if (res.ok && data.users) {
+        setUsers(data.users);
+      } else {
+        console.error('Failed to fetch users:', data.error);
+        setUsers([]);
+      }
     } catch (error) {
       console.error('Error fetching users:', error);
+      setUsers([]);
     } finally {
       setLoading(false);
     }
@@ -163,7 +176,7 @@ export default function AdminPanel() {
           </button>
         </div>
 
-        {users.length === 0 ? (
+        {(!users || users.length === 0) ? (
           <div className="bg-white rounded-lg shadow p-8 text-center">
             <p className="text-gray-600">No {filter} users found</p>
           </div>
